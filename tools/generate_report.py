@@ -76,7 +76,21 @@ h1{{font-size:34px;margin:0}}h2{{margin-top:30px}}p{{color:#4b626d}}.cards{{disp
 table{{border-collapse:collapse;width:100%;min-width:780px}}th,td{{text-align:left;padding:13px 10px;border-bottom:1px solid #e1e8eb;vertical-align:top}}
 .track{{height:5px;background:#e8edef;min-width:80px;margin-top:7px}}.bar{{height:5px;background:#138576}}.bar.FAIL{{background:#c63439}}.bar.ERROR{{background:#b88214}}
 details{{margin-top:12px}}summary{{cursor:pointer;font-weight:650}}img{{width:100%;height:auto;border:1px solid #dce5e8}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f6f7;padding:14px}}
-dl{{display:grid;grid-template-columns:150px 1fr;gap:8px}}dt{{font-weight:650}}dd{{margin:0;overflow-wrap:anywhere}}
+dl{{
+    display:grid;
+    grid-template-columns:minmax(0,240px) minmax(0,1fr);
+    gap:12px 24px;
+}}
+dt{{
+    min-width:0;
+    font-weight:650;
+    overflow-wrap:anywhere;
+}}
+dd{{
+    min-width:0;
+    margin:0;
+    overflow-wrap:anywhere;
+}}
 @media(max-width:800px){{.cards{{grid-template-columns:repeat(2,1fr)}}h1{{font-size:28px}}dl{{display:block}}dd{{margin-bottom:12px}}}}
 </style><main><header><p>AI GATEWAY / AUTOMATED TESTING</p><h1>Selenium test report</h1>
 <p><span class="tag {status}">{status}</span> CSV-driven functional checks · Chrome</p></header>
