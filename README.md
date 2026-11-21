@@ -1,10 +1,13 @@
 # SWE30009 AI Gateway — PHP version
 
+[![Ubuntu tests](https://github.com/elisapui126-ai/SWE30009-AI-Gateway/actions/workflows/test-ubuntu.yml/badge.svg)](https://github.com/elisapui126-ai/SWE30009-AI-Gateway/actions/workflows/test-ubuntu.yml)
+[![Windows tests](https://github.com/elisapui126-ai/SWE30009-AI-Gateway/actions/workflows/test-windows.yml/badge.svg)](https://github.com/elisapui126-ai/SWE30009-AI-Gateway/actions/workflows/test-windows.yml)
+
 This version follows the Week 7 tutorial structure: `menu.php` submits a POST form to `cart.php`. PHP validates usage and calculates the bill on the server. JavaScript is not required.
 
 ## Current scope
 
-Implemented: eight-model calculator, batch discount, SST, server validation, result page and edit/new-calculation actions. The required ten-case CSV, Python Selenium suite, manual reliability evidence, CI workflows and final assessment report are still to be completed.
+Implemented: eight-model calculator, batch discount, SST, server validation, result page and edit/new-calculation actions. The ten-case CSV and Python Selenium script are supplied. Run them locally to produce real browser-test evidence. Manual reliability evidence, GitHub Actions workflows, automated HTML reporting and the final assessment report remain to be completed.
 
 ## XAMPP on Windows
 
@@ -83,6 +86,18 @@ Run the development checks from your project root:
 
 Use another terminal if the PHP server is already running. A failure exits with an error; successful checks print PASS. The checks cover ordinary and batch bills, mixed models, zero usage, both signs of rounding adjustment and input validation. They do not replace CSV-driven Selenium execution or manual reliability testing.
 
-## Later Selenium suite
+## Selenium suite
+
+Keep the PHP server running. In another terminal at the project root:
+
+```bat
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+python tests\run_selenium.py
+```
+
+See `docs/run-selenium.md` for expected behavior, output files, screenshots, status meanings and alternate URLs. Each run writes a new `reports/run_<UTC timestamp>` directory. The generated logs are not a substitute for the required console screenshots; take real terminal screenshots after the run.
+
+### Test design
 
 Navigate to `menu.php` before each CSV case, enter the eight usage values, set `#batch-api`, click `#calculate-usage`, wait for the result and compare visible `#total-amount` against an independently computed CSV value. Keep the existing input IDs `usage-<model-id>`. Use a configurable base URL for local XAMPP, the built-in server and CI. Do not use Python's HTTP server to run PHP.

@@ -1,0 +1,11 @@
+test_id,description,gpt_4_1_tokens,gpt_4_1_mini_tokens,gpt_4_1_nano_tokens,gpt_6_1_sol_tokens,claude_sonnet_4_5_tokens,claude_haiku_4_5_tokens,gemini_2_5_flash_tokens,gemini_2_5_pro_tokens,batch_api,expected_subtotal,expected_discount,expected_taxable_subtotal,expected_sst,expected_total,expected_rounding_adjustment
+TC01,Zero usage,0,0,0,0,0,0,0,0,0,0.00,0.00,0.00,0.00,0.00,0.00
+TC02,Single model standard,3000,0,0,0,0,0,0,0,0,6.00,0.00,6.00,0.36,6.36,0.00
+TC03,Low-priced model standard,0,0,1000,0,0,0,0,0,0,0.50,0.00,0.50,0.03,0.53,0.00
+TC04,Mixed model standard,1500,2000,0,0,0,1000,0,0,0,6.50,0.00,6.50,0.39,6.89,0.00
+TC05,All eight models with different usage,1000,2000,3000,4000,5000,6000,7000,8000,0,72.50,0.00,72.50,4.35,76.85,0.00
+TC06,Single model batch,3000,0,0,0,0,0,0,0,1,6.00,3.00,3.00,0.18,3.18,0.00
+TC07,Mixed model batch,1500,2000,0,0,0,1000,0,0,1,6.50,3.25,3.25,0.20,3.45,0.00
+TC08,All eight models batch,1000,2000,3000,4000,5000,6000,7000,8000,1,72.50,36.25,36.25,2.18,38.43,0.00
+TC09,Aggregate rounding and line reconciliation,0,1005,0,0,0,0,1005,0,0,2.01,0.00,2.01,0.12,2.13,-0.01
+TC10,Maximum usage for all eight models,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,15500.00,0.00,15500.00,930.00,16430.00,0.00

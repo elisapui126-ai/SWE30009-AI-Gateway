@@ -1,0 +1,69 @@
+name: AI Gateway — Ubuntu
+
+# Manual only: choose Run workflow in the Actions tab.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  selenium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v6
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      # setup-php selects the native build for this OS; XAMPP is unnecessary in CI.
+      - name: Set up PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+          tools: none
+
+      # Install the same channel and a matching driver on both operating systems.
+      - name: Set up Chrome and ChromeDriver
+        id: chrome
+        uses: browser-actions/setup-chrome@v2
+        with:
+          chrome-version: stable
+          install-chromedriver: true
+
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+
+      # Linux uses Bash. Headless Chrome runs without a desktop; the existing runner adds --no-sandbox only in Linux CI.
+      # PHP readiness is polled before Selenium starts. Cleanup runs after failures too.
+      - name: Start PHP, test and generate HTML report
+        env:
+          CHROME_BINARY: ${{ steps.chrome.outputs.chrome-path }}
+          SE_CHROMEDRIVER: ${{ steps.chrome.outputs.chromedriver-path }}
+          CHROME_VERSION: ${{ steps.chrome.outputs.chrome-version }}
+          CHROMEDRIVER_VERSION: ${{ steps.chrome.outputs.chromedriver-version }}
+        run: python tools/run_ci.py --output reports/ci-ubuntu
+
+      # Preserve diagnostics after test failure. Do not hide failing test exit codes.
+      - name: Upload report and browser evidence
+        id: evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ai-gateway-ubuntu-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/ci-ubuntu/
+          if-no-files-found: error
+          retention-days: 90
