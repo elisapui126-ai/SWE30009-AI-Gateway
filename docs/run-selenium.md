@@ -24,15 +24,11 @@ python tests\run_selenium.py
 
 Do not interact with the browser window while the suite runs. The suite closes the browser when finished. The driver is automatically resolved by Selenium Manager, as in the previous environment smoke check. `CHROME_BINARY` may optionally select a Chrome executable if a different installation is required.
 
-### Console presentation and sidebar update (version 5)
+### Console and screenshot presentation
 
-Live console results use a green `✅ PASS`, red `❌ FAIL` or yellow `⚠ ERROR` prefix. The final summary is coloured according to the real result; formatting does not change assertions or exit codes. UTF-8 output is configured by the script. ANSI colours are enabled only when the terminal supports them; otherwise the status text and symbol remain. A non-Unicode output encoding falls back to `[PASS]`, `[FAIL]` or `[ERROR]`. `NO_COLOR` disables ANSI colours.
+Live terminal results use coloured PASS, FAIL and ERROR indicators where supported. `NO_COLOR` disables ANSI colours. Saved `console.log` and structured results use plain status text. Screenshot filenames include the case ID and status.
 
-`console.log` remains undecorated text, and structured result statuses remain plain PASS/FAIL/ERROR. Screenshot filenames are unchanged.
-
-The website sidebar now uses a full-height page grid with sticky navigation content on desktop. Its background stretches to the document bottom, including in long full-page screenshots. Narrow screens use a compact top navigation area. This is a real webpage layout change, not an alteration of saved evidence images. The menu navigation item is now a working link.
-
-After replacing `app/styles.css`, `app/includes/header.php` and `tests/run_selenium.py`, reload menu.php (Ctrl+F5) and run the tests again to produce matching console and webpage evidence. The PHP server does not need to restart for these file edits. Review TC10's full-page image to verify the sidebar background reaches the page bottom. Keep earlier runs separate.
+The desktop sidebar stretches to the document bottom, including full-page screenshots. Narrow screens use compact navigation. Screenshots are captured from the browser without editing their evidence content.
 
 For a different server location, provide the full menu URL:
 
@@ -46,7 +42,7 @@ To run without a visible browser:
 python tests\run_selenium.py --headless
 ```
 
-The `CI=true` environment variable also enables headless mode. Future Ubuntu and Windows workflows can use the same script and CSV.
+The `CI=true` environment variable also enables headless mode. Both Ubuntu and Windows workflows use the same script and CSV.
 
 ## What is checked
 
@@ -78,13 +74,13 @@ Status meanings:
 - ERROR: a technical problem, timeout, or screenshot failure prevented a completed case.
 - SETUP ERROR: CSV loading or initial browser setup failed; cases not executed must not be reported as passes.
 
-The script continues after individual failures and attempts to restart a broken browser after an ERROR. Exit code 0 means all ten cases passed; 1 means at least one case failed/errored; 2 means suite setup failed. This lets GitHub Actions correctly detect unsuccessful runs later.
+The script continues after individual failures and attempts to restart a broken browser after an ERROR. Exit code 0 means all ten cases passed; 1 means at least one case failed/errored; 2 means suite setup failed. This lets GitHub Actions detect unsuccessful runs.
 
 ## Console screenshots for the assessment report
 
 The log file is not a screenshot. The project also requires screenshot evidence of console PASS/FAIL output. After a real run, take Windows screenshots of the terminal showing all ten case IDs and their statuses (two or more screenshots are fine). Preserve the real browser screenshots from that same run. Do not combine evidence from different runs without labelling it.
 
-The timestamped reports folder is normally ignored by Git. Keep it on your PC for report preparation; later workflows will upload generated evidence as artifacts. The Python script and full CSV content must still be included in the report appendix.
+The timestamped reports folder is normally ignored by Git. Keep it on your PC for report preparation; both workflows upload generated evidence as artifacts. The Python script and full CSV content must still be included in the report appendix.
 
 ## Verification status of this delivery
 

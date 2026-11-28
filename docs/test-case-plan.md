@@ -1,6 +1,6 @@
 # Functional test design — 10 CSV cases
 
-These are planned inputs and independently checked expected results. No Selenium execution status is recorded yet. PHP development checks are separate from this formal browser suite.
+The CSV defines ten functional cases and independently checked expected results. Recorded local, Ubuntu and Windows executions passed all ten cases; execution-specific results and evidence are preserved separately in the reports and CI artifacts linked from README.md. PHP development checks are separate from the formal browser suite.
 
 ## CSV location and meaning
 
@@ -61,8 +61,8 @@ Each of the two charges is `1005 / 1000 * RM1.00 = RM1.005`. Displayed line subt
 
 This confirms the agreed aggregate-rounding rule rather than summing individually rounded line amounts for billing.
 
-## Next: browser execution
+## Browser execution
 
-For each CSV row, the Selenium script will open menu.php afresh, enter all eight inputs, set batch, submit, and compare the visible subtotal, savings, taxable subtotal, SST and total against this row. It should also verify used-model names/token counts, reconciliation and no extra model rows, while collecting the required console and webpage evidence. The run must continue after individual failures and finish with a failing exit status if any case fails.
+For each CSV row, the Selenium script opens menu.php afresh, enter all eight inputs, set batch, submit, and compare the visible subtotal, savings, taxable subtotal, SST and total against this row. It should also verify used-model names/token counts, reconciliation and no extra model rows, while collecting the required console and webpage evidence. The runner continues after individual failures and finishes with a failing exit status if any case fails.
 
-These ten valid-input functional cases do not replace the two required manual reliability scenarios. Invalid and unexpected inputs will be selected and tested separately for that analysis.
+These ten valid-input functional cases do not replace the two required manual reliability scenarios. XSS and excessive numeric usage were tested manually and documented in the project report.

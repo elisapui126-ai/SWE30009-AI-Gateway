@@ -1,33 +1,81 @@
-# SWE30009 AI Gateway — PHP version
+# SWE30009 AI Gateway
 
 [![Ubuntu tests](https://github.com/elisapui126-ai/SWE30009-AI-Gateway/actions/workflows/test-ubuntu.yml/badge.svg)](https://github.com/elisapui126-ai/SWE30009-AI-Gateway/actions/workflows/test-ubuntu.yml)
 [![Windows tests](https://github.com/elisapui126-ai/SWE30009-AI-Gateway/actions/workflows/test-windows.yml/badge.svg)](https://github.com/elisapui126-ai/SWE30009-AI-Gateway/actions/workflows/test-windows.yml)
 
-This version follows the Week 7 tutorial structure: `menu.php` submits a POST form to `cart.php`. PHP validates usage and calculates the bill on the server. JavaScript is not required.
+A PHP application that calculates usage charges for eight AI models from three providers. Users enter token usage, optionally select 50% batch pricing, and view model subtotals, savings, 6% SST and the final bill. Rates are fictional MYR prices for this coursework; no live AI service is connected.
 
-## Current scope
+The form in `app/menu.php` submits to `app/cart.php` using POST. PHP validates usage and calculates the bill on the server. Invalid input returns field errors without generating a bill. Edit usage preserves the submitted values; Start a new calculation clears them.
 
-Implemented: eight-model calculator, batch discount, SST, server validation, result page and edit/new-calculation actions. The ten-case CSV and Python Selenium script are supplied. Run them locally to produce real browser-test evidence. Manual reliability evidence, GitHub Actions workflows, automated HTML reporting and the final assessment report remain to be completed.
+## Run locally on Windows
 
-## XAMPP on Windows
+Use PHP 8.2 (the version configured in CI), Python 3.12 and Google Chrome. No database or API key is required. Run commands from the repository root.
 
-1. Copy the **contents** of `app` to `C:\xampp\htdocs\swe30009-ai-gateway` (adjust the XAMPP drive if needed).
-2. Start **Apache** in XAMPP Control Panel. MySQL is not needed.
-3. Open `http://localhost/swe30009-ai-gateway/menu.php`.
-
-Your Git repository remains in your existing `D:\...\Assignments\Project` directory. The htdocs folder is only a runtime copy; edit the tracked `app` files and copy them to htdocs after changes.
-
-## Alternative: PHP built-in server
-
-If the PHP executable is at `C:\xampp\php\php.exe`, run this from your Git project root:
+Terminal 1 — start PHP using XAMPP's PHP executable (adjust the installation path if needed):
 
 ```bat
 "C:\xampp\php\php.exe" -S 127.0.0.1:8000 -t app
 ```
 
-Open `http://127.0.0.1:8000/menu.php`. This serves the tracked files directly, so no htdocs copying is required. Do not start Apache just for this alternative. The Python HTTP server cannot execute these PHP files.
+If PHP is already on PATH, use `php -S 127.0.0.1:8000 -t app` instead. Keep this terminal open and visit [the usage calculator](http://127.0.0.1:8000/menu.php). This command serves the tracked app directly; Apache is not needed for this method.
 
-Use 64-bit PHP 7.4 or later. No PHP packages, database or API key are required. The existing Python virtual environment remains for the later Selenium test script.
+Terminal 2 — create the Python environment once, then install dependencies and run the Selenium suite:
+
+```bat
+python -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+python tests\run_selenium.py
+```
+
+If `.venv` already exists, skip its creation. For subsequent sessions, activate it before running tests. The suite opens Chrome and closes it when finished. Do not interact with the browser during execution.
+
+For XAMPP Apache instead, copy the contents of `app` into `C:\xampp\htdocs\swe30009-ai-gateway`, start Apache, and use:
+
+```bat
+python tests\run_selenium.py --url http://localhost/swe30009-ai-gateway/menu.php
+```
+
+Keep the runtime copy synchronized with `app`. MySQL is not required. Python's HTTP server cannot execute PHP.
+
+## Automated tests
+
+`tests/test_cases.csv` contains exactly ten cases with independently prepared expected results. Coverage includes zero usage, single and mixed models, all eight models, standard/batch pricing, rounding reconciliation and maximum allowed usage.
+
+The runner reads cases from CSV, opens a fresh form for each case, fills the inputs and submits the form. It checks six monetary results using `Decimal`, used-model identities and token counts, and consistency between displayed line subtotals and the billed subtotal. These checks do not independently verify every model's individual displayed rate/subtotal.
+
+Each run creates `reports/run_<UTC timestamp>/` with a console log, JSON/CSV results and named browser screenshots. PASS, FAIL and ERROR are distinguished; individual case failures do not stop later cases. Exit codes are 0 for all passed, 1 for case failures/errors, and 2 for suite setup failure.
+
+```bat
+python tests\run_selenium.py --headless
+python tools\generate_report.py "reports\run_YOUR_TIMESTAMP\results.json"
+```
+
+Open the resulting `report.html`. Screenshots are embedded in the HTML. Keep real terminal screenshots separately for the assessment report. See [the Selenium guide](docs/run-selenium.md) and [test-case design](docs/test-case-plan.md).
+
+## GitHub Actions
+
+Two manually triggered workflows run the same application and CSV-driven Selenium suite:
+
+| Workflow | Runner | Job timeout |
+| --- | --- | --- |
+| [Ubuntu](.github/workflows/test-ubuntu.yml) | `ubuntu-latest` | 30 minutes |
+| [Windows](.github/workflows/test-windows.yml) | `windows-latest` | 30 minutes |
+
+Open **Actions**, select a workflow, then choose **Run workflow**. Each workflow checks out the code, sets up Python, PHP, Chrome and a matching ChromeDriver, installs `requirements.txt`, starts PHP, waits for server readiness, runs headless Selenium, generates the HTML report and cleans up the server.
+
+Available evidence is uploaded using `if: always()`; test failures still produce a failing job status. Download and extract the artifact, then open `run/report.html`. It includes results, timings, failure details, environment metadata and embedded browser screenshots. Artifact retention is configured to 90 days, subject to repository policy.
+
+Recorded successful executions at commit `bcc4c7f8db19bdc83f3ade92739c970ddd604210`:
+
+| Environment | Results | Suite duration | Evidence |
+| --- | --- | ---: | --- |
+| Ubuntu | 10 passed; 0 failed; 0 errors | 13.589 s | [Run](https://github.com/elisapui126-ai/SWE30009-AI-Gateway/actions/runs/44866639659) · [Artifact](https://github.com/elisapui126-ai/SWE30009-AI-Gateway/actions/runs/44866639659/artifacts/14691912139) |
+| Windows | 10 passed; 0 failed; 0 errors | 22.360 s | [Run](https://github.com/elisapui126-ai/SWE30009-AI-Gateway/actions/runs/44867034999) · [Artifact](https://github.com/elisapui126-ai/SWE30009-AI-Gateway/actions/runs/44867034999/artifacts/14691778277) |
+
+These are recorded runs, not a claim about every later revision. Suite duration includes browser startup, case execution, screenshots and cleanup; it is different from total workflow duration. One run per platform does not establish a general performance ranking. Private-repository evidence requires authorized access, and artifact links are usable only while the artifacts remain available.
+
+See [CI setup and evidence](docs/github-actions.md).
 
 ## Prices and rules
 
@@ -52,52 +100,32 @@ Sum unrounded model charges, apply batch factor (1 or 0.5), then round the taxab
 
 The 6% SST and 50% batch discount implement the assignment specification, not real tax guidance or provider batch support.
 
-## Files
+## Manual reliability analysis
 
-- `app/menu.php`: catalogue and form; retains values after errors or Edit.
-- `app/cart.php`: POST handler, validation and result page.
-- `app/includes/functions.php`: server-owned prices, validation, money formatting and calculation.
-- `app/includes/header.php`, `footer.php`: shared page layout.
-- `app/index.php`: redirects the folder root to menu.php.
-- `app/styles.css`: presentation only.
-- `tools/check_billing.php`: local development checks for totals, line reconciliation and validation (not the required Selenium suite).
+The project report records two manual scenarios: an XSS payload in a usage field, and an excessively large numeric value. Both were rejected without a bill. No XSS alert was observed for the tested payload. After replacing the excessive value with 3,000 GPT-4.1 tokens and leaving batch pricing off, normal calculation returned RM6.36.
 
-No hidden prices are submitted or trusted. The hidden usage fields on the Edit form only refill the next form; cart.php always validates them again.
+Relevant safeguards are digit-only validation, range checks before integer conversion, escaped output and rejection before billing. These observations are limited to the tested inputs; they do not establish complete XSS protection or long-term reliability. Negative and fractional usage are also rejected. The manual scenarios are separate from the ten valid-input Selenium cases.
 
-## Manual walkthrough
+## Repository structure
 
-1. GPT-4.1 = 3000, others blank, batch off: subtotal RM6.00, SST RM0.36, total RM6.36.
-2. Edit usage, enable batch and calculate: taxable subtotal RM3.00, SST RM0.18, total RM3.18.
-3. Negative usage: show field error and no bill (HTTP 422).
-4. Reset and calculate with blanks: total RM0.00.
-5. Edit preserves usage and batch; Start a new calculation clears both.
+| Path | Purpose |
+| --- | --- |
+| `app/` | PHP pages, shared validation/billing logic and CSS |
+| `tests/run_selenium.py` | CSV-driven Selenium runner |
+| `tests/test_cases.csv` | Ten cases and six expected monetary fields |
+| `requirements.txt` | Pinned Selenium dependency |
+| `tools/check_billing.php` | Additional PHP development checks |
+| `tools/run_ci.py` | PHP lifecycle, Selenium execution and report orchestration |
+| `tools/generate_report.py` | Self-contained HTML report generation |
+| `.github/workflows/` | Ubuntu and Windows workflows |
+| `docs/` | Execution guides, test design and implementation notes |
 
-These steps are development guidance, not completed assessment evidence.
+Generated `reports/`, Python environments, local PDF documents and ZIP archives are ignored by Git. The assessment PDF is submitted separately through Canvas.
 
-## Version 4 result-page improvements
-
-The result table includes per-model subtotals before SST, with batch discount already applied when selected. It also shows the original and discounted rates. Billing still sums unrounded charges before rounding, as specified above. When displayed two-decimal line subtotals do not add up to that billed subtotal, a rounding-adjustment row reconciles the displayed amount. It is not an extra fee. Error summaries link directly to invalid model fields.
-
-Run the development checks from your project root:
+Optional PHP development checks:
 
 ```bat
 "C:\xampp\php\php.exe" tools\check_billing.php
 ```
 
-Use another terminal if the PHP server is already running. A failure exits with an error; successful checks print PASS. The checks cover ordinary and batch bills, mixed models, zero usage, both signs of rounding adjustment and input validation. They do not replace CSV-driven Selenium execution or manual reliability testing.
-
-## Selenium suite
-
-Keep the PHP server running. In another terminal at the project root:
-
-```bat
-.venv\Scripts\activate
-python -m pip install -r requirements.txt
-python tests\run_selenium.py
-```
-
-See `docs/run-selenium.md` for expected behavior, output files, screenshots, status meanings and alternate URLs. Each run writes a new `reports/run_<UTC timestamp>` directory. The generated logs are not a substitute for the required console screenshots; take real terminal screenshots after the run.
-
-### Test design
-
-Navigate to `menu.php` before each CSV case, enter the eight usage values, set `#batch-api`, click `#calculate-usage`, wait for the result and compare visible `#total-amount` against an independently computed CSV value. Keep the existing input IDs `usage-<model-id>`. Use a configurable base URL for local XAMPP, the built-in server and CI. Do not use Python's HTTP server to run PHP.
+These checks supplement the Selenium suite and manual reliability analysis.

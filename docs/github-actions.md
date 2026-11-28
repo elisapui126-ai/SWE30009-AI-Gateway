@@ -1,10 +1,10 @@
 # Run the extension workflows
 
-These additions use the existing app, CSV and Selenium runner without changing their billing rules or assertions.
+Both workflows use the same app, CSV and Selenium runner. See README.md for recorded successful runs and artifact links.
 
 ## Before the first run
 
-Ensure the default branch contains app/, tests/run_selenium.py, tests/test_cases.csv, requirements.txt, tools/generate_report.py, tools/run_ci.py and both .github/workflows files. GitHub workflow files must be on the default branch for the manual trigger to appear. Add the two Markdown badge lines from docs/readme-ci-badges.md to your existing README.md.
+Ensure the default branch contains app/, tests/run_selenium.py, tests/test_cases.csv, requirements.txt, tools/generate_report.py, tools/run_ci.py and both .github/workflows files. GitHub workflow files must be on the default branch for the manual trigger to appear. README.md already contains both workflow badges.
 
 ## GitHub Actions
 

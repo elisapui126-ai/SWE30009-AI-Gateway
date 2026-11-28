@@ -1,6 +1,6 @@
 # PHP implementation notes
 
-This file replaces the previous JavaScript implementation notes. The full PHP setup and billing specification are in `README.md`.
+The PHP setup and billing specification are in `README.md`.
 
 ## Request flow
 
@@ -13,7 +13,7 @@ This file replaces the previous JavaScript implementation notes. The full PHP se
 
 There is no JavaScript calculation, database, session state or API integration. PHP owns model prices. Submitted prices are never used.
 
-## Version 4: model subtotals
+## Model subtotals
 
 The result page now includes a semantic four-column table: model/provider, applied rate, token count and model subtotal before SST. Batch subtotals already include the discount; the summary's savings explain the change from standard pricing and must not be deducted again. Standard rates are struck through above the applied rate when batch is enabled.
 
@@ -31,6 +31,6 @@ Run `"C:\xampp\php\php.exe" tools\check_billing.php` from the project root for d
 
 For comparison with the Week 7 sample: model usage replaces item quantity, the batch option replaces the discount option, and the model catalogue replaces the food menu. The automated testing language remains Python with Selenium.
 
-## Environment verification
+## Verification evidence
 
-This package was checked for the eight-model catalogue, valid local include targets and absence of the old JavaScript dependency. Version 4 expected totals and rounding adjustments were independently checked using Python Decimal. A PHP executable is not available in the authoring environment, so actual PHP execution and rendered layout must be verified locally with XAMPP or another PHP runtime. No Selenium results are supplied at this stage.
+The recorded local run and the Ubuntu/Windows CI artifacts each contain ten passing Selenium cases. The report documents the two manual reliability scenarios separately. See README.md for the specific CI run links, suite durations and limitations. A successful functional suite does not establish complete security or absence of defects.
